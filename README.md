@@ -7,10 +7,10 @@ A small Manifest V3 extension for Brave and Chromium. It detects explicit X/Twit
 ## Install or update
 
 ### Option 1: Download the ZIP (no git required)
-1. Download `open-knowledge-0.1.0.zip` from the [v0.1.0 GitHub Release](https://github.com/MacTash/ungate/releases/tag/v0.1.0) and extract it.
+1. Download `ungate-0.1.0.zip` from the [v0.1.0 GitHub Release](https://github.com/MacTash/ungate/releases/tag/v0.1.0) and extract it.
 2. Open `brave://extensions` or `chrome://extensions`.
 3. Enable **Developer mode**.
-4. Choose **Load unpacked** and select the extracted `open-knowledge` folder.
+4. Choose **Load unpacked** and select the extracted `ungate` folder.
 5. Reload existing website tabs. Pin **Open Knowledge** to the toolbar to see its green unlocked-padlock icon and badge.
 
 ### Option 2: Load from a cloned repo
@@ -18,7 +18,7 @@ A small Manifest V3 extension for Brave and Chromium. It detects explicit X/Twit
 2. Open `brave://extensions` or `chrome://extensions`, enable **Developer mode**, and choose **Load unpacked** → `extension/`.
 3. To update later, run `git pull`, click **Reload** on the extension card, and reload open website tabs.
 
-To build the release ZIP yourself, run `python3 scripts/package.py` (outputs `dist/open-knowledge-0.1.0.zip`, Python 3 standard library only, no npm install required).
+To build the release ZIP yourself, run `python3 scripts/package.py` (outputs `dist/ungate-0.1.0.zip`, Python 3 standard library only, no npm install required).
 
 It starts automatically on ordinary HTTP/HTTPS pages. The toolbar popup shows a green padlock favicon, the site's current status (`Gate opened`, `Already unlocked`, `N gates removed`, or `Paused on this site`), and a per-hostname toggle. Turning **Enabled on this site** off restores the current page; re-enabling scans immediately. Disabling or uninstalling through the browser requires reloading affected pages to discard existing edits.
 
@@ -66,7 +66,7 @@ Source-available under the **MIT + NO CLAUDE License (`MITNC-1.0`)**. See [LICEN
 
 ```sh
 node scripts/check.mjs         # manifest, packaged paths, syntax, no-network checks
-python3 scripts/package.py     # reproducible ZIP (dist/open-knowledge-0.1.0.zip)
+python3 scripts/package.py     # reproducible ZIP (dist/ungate-0.1.0.zip)
 ```
 
 Live validation summaries and screenshots are in `artifacts/`. Automated test suites are kept local and excluded from the public repository.
