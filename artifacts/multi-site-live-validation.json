@@ -1,0 +1,226 @@
+{
+  "checkedAt": "2026-12-27T16:23:51.279Z",
+  "results": [
+    {
+      "name": "alphaleak-books",
+      "url": "https://miraqle.dev/alphaleak/books/",
+      "ok": true,
+      "detail": {
+        "before": {
+          "lockedButtons": 25,
+          "storage": null,
+          "gteaseVisible": true
+        },
+        "after": {
+          "readLinks": 25,
+          "lockedButtons": 0,
+          "lockonlyVisible": 0,
+          "fanVisible": true,
+          "storage": null,
+          "marker": "25 AlphaLeak books opened from data already loaded on this page."
+        },
+        "reversible": true,
+        "reloadOk": true
+      },
+      "status": {
+        "enabled": true,
+        "ready": true,
+        "gates": 0,
+        "revealed": 0,
+        "adapter": "25 AlphaLeak books opened from data already loaded on this page.",
+        "types": []
+      },
+      "socialRequests": [],
+      "errors": []
+    },
+    {
+      "name": "sandbox-x",
+      "url": "https://free-sandbox-directory.pages.dev/x",
+      "ok": true,
+      "detail": {
+        "after": {
+          "rows": 40,
+          "gateVisible": false,
+          "dirVisible": true,
+          "storageKeys": [],
+          "marker": "40 free sandbox providers opened from data already loaded on this page."
+        },
+        "reversible": true
+      },
+      "status": {
+        "enabled": true,
+        "ready": true,
+        "gates": 0,
+        "revealed": 0,
+        "adapter": "40 free sandbox providers opened from data already loaded on this page.",
+        "types": []
+      },
+      "socialRequests": [],
+      "errors": []
+    },
+    {
+      "name": "swyam",
+      "url": "https://swyam-grok-unlocked.vercel.app/",
+      "ok": true,
+      "detail": {
+        "after": {
+          "tabs": 4,
+          "items": 9,
+          "storageKeys": [],
+          "marker": "4 Grok Bot collections opened from content already loaded on this page."
+        },
+        "modelsCount": 15,
+        "reversible": true
+      },
+      "status": {
+        "enabled": true,
+        "ready": true,
+        "gates": 0,
+        "revealed": 0,
+        "adapter": "4 Grok Bot collections opened from content already loaded on this page.",
+        "types": []
+      },
+      "socialRequests": [],
+      "errors": []
+    },
+    {
+      "name": "unlockllms",
+      "url": "https://unlockllms.xyz/",
+      "ok": true,
+      "detail": {
+        "after": {
+          "finalUrl": "https://www.unlockllms.xyz/",
+          "cardVisible": true,
+          "linksCount": 3,
+          "linkFormVisible": false,
+          "followVisible": false,
+          "backVisible": false,
+          "step": "Step 3 of 3",
+          "marker": "3 HackLLM collections opened from links already on this page."
+        },
+        "restoredStep": "Step 1 of 3",
+        "reversible": true
+      },
+      "status": {
+        "enabled": true,
+        "ready": true,
+        "gates": 0,
+        "revealed": 0,
+        "adapter": "3 HackLLM collections opened from links already on this page.",
+        "types": []
+      },
+      "socialRequests": [],
+      "errors": []
+    },
+    {
+      "name": "orig-grok",
+      "url": "https://uncensored-grokbot.web.app/grokbot",
+      "ok": true,
+      "detail": {
+        "after": {
+          "kitVisible": true,
+          "unVisible": false,
+          "tabs": 4,
+          "barOn": false,
+          "ub2": null,
+          "marker": "4 Grok Bot collections opened from content already loaded on this page."
+        },
+        "reversible": true
+      },
+      "status": {
+        "enabled": true,
+        "ready": true,
+        "gates": 0,
+        "revealed": 0,
+        "adapter": "4 Grok Bot collections opened from content already loaded on this page.",
+        "types": []
+      },
+      "socialRequests": [],
+      "errors": []
+    },
+    {
+      "name": "agentchad",
+      "url": "https://agentchad.io/pages/never-pay",
+      "ok": true,
+      "detail": {
+        "after": {
+          "s3Visible": true,
+          "tabsVisible": false,
+          "pickHrefs": [
+            "https://claude.com/contact-sales/claude-for-oss",
+            "https://openai.com/form/codex-for-oss/",
+            "https://chatgpt.com/?promo_campaign=plus-1-month-free&mweb_fallback=1#pricing",
+            "https://gemini.google/students/",
+            "https://cloud.google.com/free",
+            "https://grok.com/plans"
+          ],
+          "blocked": false,
+          "storageKeys": [
+            "signInWithShop:cartSyncTransferAttemptedAt",
+            "shopify:webmcp_adapter_loaded",
+            "shopify.appProxySwChecked",
+            "__shopify_agent_context_events",
+            "wpm-ri-fb1e08bf-1bbc-4f92-afe3-b4284d4fba4b-1798388627-z",
+            "_shs_state",
+            "_s_pseq",
+            "_shs_candidate_state_v1"
+          ],
+          "marker": "6 free AI plan links opened from data already on this page."
+        },
+        "reversible": true
+      },
+      "status": {
+        "enabled": true,
+        "ready": true,
+        "gates": 0,
+        "revealed": 0,
+        "adapter": "6 free AI plan links opened from data already on this page.",
+        "types": []
+      },
+      "socialRequests": [],
+      "errors": []
+    },
+    {
+      "name": "reel-item",
+      "url": "https://reeloutliers.com/free/3d-chess-trap-video-prompt",
+      "ok": true,
+      "detail": {
+        "headingVisible": true,
+        "insideVisible": true,
+        "lockedHeadingVisible": false,
+        "picturesVisible": true
+      },
+      "status": {
+        "enabled": true,
+        "ready": true,
+        "gates": 1,
+        "revealed": 0,
+        "adapter": "",
+        "types": [
+          "Social action gate"
+        ]
+      },
+      "socialRequests": [],
+      "errors": []
+    },
+    {
+      "name": "reel-index",
+      "url": "https://reeloutliers.com/free",
+      "ok": true,
+      "detail": {
+        "h1Visible": true,
+        "resourceCardsVisible": 1
+      },
+      "status": {
+        "enabled": true,
+        "ready": true,
+        "gates": 0,
+        "revealed": 0,
+        "adapter": "",
+        "types": []
+      },
+      "socialRequests": [],
+      "errors": []
+    }
+  ]
+}

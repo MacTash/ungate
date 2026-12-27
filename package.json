@@ -1,0 +1,14 @@
+{
+  "name": "open-knowledge-social-gate-remover",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node tests/detector.test.mjs",
+    "test:browser": "node tests/browser.test.mjs",
+    "test:live": "node tests/alphaleak-live.test.mjs",
+    "check": "node scripts/check.mjs",
+    "package": "python3 scripts/package.py"
+  },
+  "devDependencies": { "playwright": "^1.58.0" }
+}

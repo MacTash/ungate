@@ -1,0 +1,21 @@
+{
+  "url": "https://miraqle.dev/alphaleak/",
+  "checkedAt": "2026-12-27T16:23:56.042Z",
+  "before": {
+    "locked": 10,
+    "links": 53,
+    "storage": null
+  },
+  "after": {
+    "locked": 0,
+    "stages": 10,
+    "lockedLinks": 0,
+    "resourceLinks": 53,
+    "storage": null,
+    "pdfVisible": true
+  },
+  "restored": true,
+  "automaticOnReload": true,
+  "socialRequests": [],
+  "errors": []
+}

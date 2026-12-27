@@ -1,0 +1,7 @@
+node_modules/
+dist/
+tests/
+session-*.md
+test-results/
+playwright-report/
+*.log
