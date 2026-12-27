@@ -1,9 +1,13 @@
 {
   "manifest_version": 3,
+  "minimum_chrome_version": "111",
   "name": "Ungate: Social Gate Remover",
   "version": "0.1.0",
   "description": "Remove recognized X/Twitter follow-and-link gates and reveal content already present on the page.",
   "permissions": ["storage", "activeTab"],
+  "content_security_policy": {
+    "extension_pages": "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'none';"
+  },
   "background": { "service_worker": "background.js" },
   "action": {
     "default_title": "Ungate",

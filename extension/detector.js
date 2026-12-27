@@ -17,7 +17,9 @@
   function socialURL(value, base) {
     try {
       const url = new URL(value, base);
-      return /^https?:$/.test(url.protocol) && /^(?:www\.)?(?:x\.com|twitter\.com)$/.test(url.hostname);
+      return /^https?:$/.test(url.protocol)
+        && !url.username && !url.password && url.port === ""
+        && /^(?:www\.)?(?:x\.com|twitter\.com)$/.test(url.hostname);
     } catch { return false; }
   }
 
@@ -95,8 +97,8 @@
   function findContent(gate) {
     const targets = new Set();
     const add = node => {
-      if (!node || node === gate || node.contains(gate) || gate.contains(node)) return;
-      if (node.matches("html,body,script,style,template,input,button,a,form")) return;
+      if (!(node instanceof Element) || node === gate || node.contains(gate) || gate.contains(node)) return;
+      if (node.matches("html,body,script,style,template,input,button,a,form,iframe,object,embed,meta,link,base")) return;
       if (node.textContent.trim() || node.querySelector("img,video,iframe")) targets.add(node);
     };
     // Only explicit element IDs, never arbitrary selectors provided by a page.

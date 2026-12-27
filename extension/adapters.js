@@ -4,11 +4,34 @@
  */
 (() => {
   "use strict";
-  if (globalThis.__openKnowledgeAdaptersStarted) return;
-  globalThis.__openKnowledgeAdaptersStarted = true;
+  const guardKey = "__openKnowledgeAdaptersStarted";
+  if (globalThis[guardKey]) return;
+  try {
+    Object.defineProperty(globalThis, guardKey, { value: true, configurable: false, writable: false });
+  } catch {
+    globalThis[guardKey] = true;
+  }
 
   const marker = "data-open-knowledge-adapter";
   const updatedEvent = "open-knowledge:adapter-updated";
+  // Snapshot built-ins at document_start before page scripts can monkey-patch them.
+  const NativeURL = globalThis.URL;
+  const nativeJsonParse = globalThis.JSON.parse;
+  const nativeAtob = globalThis.atob.bind(globalThis);
+  const NativeTextDecoder = globalThis.TextDecoder;
+  const nativeUint8From = globalThis.Uint8Array.from.bind(globalThis.Uint8Array);
+  const nativeHasOwn = globalThis.Object.prototype.hasOwnProperty;
+  const nativeObjKeys = globalThis.Object.keys;
+  const nativeIsArray = globalThis.Array.isArray;
+  const nativeSetAttribute = globalThis.Element.prototype.setAttribute;
+  const nativeRemoveAttribute = globalThis.Element.prototype.removeAttribute;
+  const nativeDispatchEvent = globalThis.EventTarget.prototype.dispatchEvent;
+  const NativeEvent = globalThis.Event;
+  const NativeMutationObserver = globalThis.MutationObserver;
+  const maxPayloadBase64Length = 250000;
+  const maxPayloadEntries = 2000;
+  const maxTagEntries = 500;
+  const maxPromptLength = 5000;
   let requested = false;
   let applied = false;
   let domReady = document.readyState === "complete";
@@ -16,10 +39,23 @@
   let savedState = null;
 
   function safeHttpUrl(value) {
+    if (typeof value !== "string" || value.length > 2048) return false;
     try {
-      const url = new URL(value);
-      return url.protocol === "https:" || url.protocol === "http:";
+      const url = new NativeURL(value);
+      return url.protocol === "https:" && !url.username && !url.password;
     } catch { return false; }
+  }
+
+  function setMarker(value) {
+    nativeSetAttribute.call(document.documentElement, marker, String(value).slice(0, 160));
+  }
+
+  function clearMarker() {
+    nativeRemoveAttribute.call(document.documentElement, marker);
+  }
+
+  function emitUpdated() {
+    nativeDispatchEvent.call(document, new NativeEvent(updatedEvent));
   }
 
   function saveInlineStyle(node, property) {
@@ -288,6 +324,7 @@
           // Clone only these static offer anchors so original links work without faking S.
           const clone = originalPick.cloneNode(true);
           clone.href = target;
+          clone.rel = "noopener noreferrer";
           originalPick.replaceWith(clone);
           replacements.push({ original: originalPick, clone });
           validLinks += 1;
@@ -388,7 +425,7 @@
 
         const stacks = ["SwiftUI", "React Native", "React + Framer Motion", "Flutter", "Jetpack Compose"];
         let activeStack = stacks[0];
-        const buildPrompt = () => String(data.prompt || "").replace(/\[SwiftUI \/ React Native \/ React \+ Framer Motion\]/, activeStack);
+        const buildPrompt = () => String(data.prompt || "").slice(0, maxPromptLength).replace(/\[SwiftUI \/ React Native \/ React \+ Framer Motion\]/, activeStack);
         const renderPrompt = () => {
           const text = buildPrompt();
           const markerIdx = text.indexOf(activeStack, Math.max(0, text.indexOf("my stack")));
@@ -404,7 +441,11 @@
 
         agent.hidden = false;
         gh.href = data.repo;
-        if (safeHttpUrl(data.gallery || "")) gal.href = data.gallery;
+        gh.rel = "noopener noreferrer";
+        if (safeHttpUrl(data.gallery || "")) {
+          gal.href = data.gallery;
+          gal.rel = "noopener noreferrer";
+        }
         if (stx) {
           // Clone #stx so clicking a stack button does not trigger the page's onclick (which reads null OPEN and writes localStorage).
           const stxClone = stx.cloneNode(false);
@@ -470,7 +511,7 @@
           rememberAnchor(a);
           a.href = url;
           a.target = "_blank";
-          a.rel = "noopener";
+          a.rel = "noopener noreferrer";
           if (label) a.setAttribute("aria-label", label);
           if (text !== undefined) {
             const oldLock = a.querySelector("svg.ic");
@@ -496,26 +537,26 @@
           for (const item of document.querySelectorAll("#cats .it")) {
             const name = item.querySelector(".nm2 b")?.textContent?.trim();
             const link = item.querySelector("a.lk");
-            if (name && link && Object.prototype.hasOwnProperty.call(data.app, name)) {
+            if (name && link && nativeHasOwn.call(data.app, name)) {
               setExternal(link, data.app[name], `Open ${name}`, "Open ↗");
             }
           }
           for (const a of document.querySelectorAll("#pg2 a.pa, #res a.ra")) {
             const name = a.querySelector("b")?.textContent?.trim();
-            if (name && Object.prototype.hasOwnProperty.call(data.app, name)) {
+            if (name && nativeHasOwn.call(data.app, name)) {
               setExternal(a, data.app[name], null, "↗");
             }
           }
           for (const a of document.querySelectorAll("#tg a.tgr")) {
             const name = a.querySelector(".tn")?.textContent?.trim();
-            if (name && Object.prototype.hasOwnProperty.call(data.tag, name)) {
+            if (name && nativeHasOwn.call(data.tag, name)) {
               setExternal(a, data.tag[name], null, "↗");
             }
           }
         };
 
         unlockLinks();
-        const observer = new MutationObserver(unlockLinks);
+        const observer = new NativeMutationObserver(unlockLinks);
         for (const id of ["cats", "pg2", "res", "tg"]) {
           const container = document.getElementById(id);
           if (container) observer.observe(container, { childList: true, subtree: true });
@@ -556,12 +597,12 @@
         toRepo.className = "btn lt";
         toRepo.href = data.repo;
         toRepo.target = "_blank";
-        toRepo.rel = "noopener";
+        toRepo.rel = "noopener noreferrer";
         toRepo.textContent = "Open on GitHub";
         gate.append(badge, bars, statusRow, h2, desc, toAgent, toRepo);
 
-        const appCount = Object.keys(data.app).length;
-        const tagCount = Object.keys(data.tag).length;
+        const appCount = nativeObjKeys(data.app).length;
+        const tagCount = nativeObjKeys(data.tag).length;
         return {
           ...saved,
           message: `${appCount} app${appCount === 1 ? "" : "s"} and ${tagCount} tag${tagCount === 1 ? "" : "s"} opened from data already loaded on this page.`
@@ -630,13 +671,16 @@
     if (cachedOpusLeakPayload !== undefined) return cachedOpusLeakPayload;
     for (const script of document.querySelectorAll("script:not([src])")) {
       const match = script.textContent.match(/atob\('([A-Za-z0-9+/=]{200,})'\)/);
-      if (!match) continue;
+      if (!match || match[1].length > maxPayloadBase64Length) continue;
       try {
-        const bytes = Uint8Array.from(atob(match[1]), ch => ch.charCodeAt(0));
-        const parsed = JSON.parse(new TextDecoder().decode(bytes));
-        if (parsed && typeof parsed.repo === "string" && safeHttpUrl(parsed.repo)
-          && parsed.app && typeof parsed.app === "object"
-          && parsed.tag && typeof parsed.tag === "object") {
+        const bytes = nativeUint8From(nativeAtob(match[1]), ch => ch.charCodeAt(0));
+        const parsed = nativeJsonParse(new NativeTextDecoder().decode(bytes));
+        if (parsed && typeof parsed === "object" && !nativeIsArray(parsed)
+          && typeof parsed.repo === "string" && safeHttpUrl(parsed.repo)
+          && parsed.app && typeof parsed.app === "object" && !nativeIsArray(parsed.app)
+          && parsed.tag && typeof parsed.tag === "object" && !nativeIsArray(parsed.tag)
+          && nativeObjKeys(parsed.app).length <= maxPayloadEntries
+          && nativeObjKeys(parsed.tag).length <= maxTagEntries) {
           cachedOpusLeakPayload = parsed;
           return parsed;
         }
@@ -652,9 +696,9 @@
         if (activeAdapter && savedState) activeAdapter.disable(savedState);
         activeAdapter = null;
         savedState = null;
-        document.documentElement.removeAttribute(marker);
+        clearMarker();
         applied = false;
-        document.dispatchEvent(new Event(updatedEvent));
+        emitUpdated();
         return;
       }
       // Wait for DOMContentLoaded so defer scripts finish initializing before snapshotting state.
@@ -664,8 +708,8 @@
           const result = activeAdapter.enable();
           if (result && result.message) {
             if (savedState?.noop) savedState = result;
-            document.documentElement.setAttribute(marker, result.message.slice(0, 160));
-            document.dispatchEvent(new Event(updatedEvent));
+            setMarker(result.message);
+            emitUpdated();
           }
         }
         return;
@@ -676,9 +720,9 @@
       if (!result || !result.message) return;
       activeAdapter = adapter;
       savedState = result;
-      document.documentElement.setAttribute(marker, result.message.slice(0, 160));
+      setMarker(result.message);
       applied = true;
-      document.dispatchEvent(new Event(updatedEvent));
+      emitUpdated();
     } catch {
       // A changed site implementation must not break the page.
     }

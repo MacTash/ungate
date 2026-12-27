@@ -3,7 +3,7 @@
   if (globalThis.__openKnowledgeStarted) return;
   globalThis.__openKnowledgeStarted = true;
   const { findGates, findContent } = globalThis.SocialGateDetector;
-  const key = `disabled:${location.hostname}`;
+  const key = `disabled:${location.hostname.toLowerCase()}`;
   const changes = new Map();
   const gates = new Map();
   const revealed = new Set();
@@ -11,15 +11,17 @@
   let ready = false;
   let timer;
   let lastReport = "";
-  const isAdapterPage =
+  const isAdapterPage = location.protocol === "https:" && (
     (location.hostname === "miraqle.dev" && location.pathname.startsWith("/alphaleak/"))
     || location.hostname === "free-sandbox-directory.pages.dev"
     || location.hostname === "swyam-grok-unlocked.vercel.app"
     || /^(?:www\.)?unlockllms\.xyz$/.test(location.hostname)
     || (location.hostname === "uncensored-grokbot.web.app" && /^\/grokbot\/?$/.test(location.pathname))
     || (location.hostname === "agentchad.io" && /^\/pages\/never-pay\/?$/.test(location.pathname))
-    || location.hostname === "design.opusleak.com";
+    || location.hostname === "design.opusleak.com"
+  );
   const adapterMarker = "data-open-knowledge-adapter";
+  const validAdapterPattern = /^(?:\d{1,4} (?:AlphaLeak (?:stages|books?)|free sandbox providers?|Grok Bot collections?|HackLLM collections?|free AI plan links?|apps? and \d{1,4} tags?) opened from (?:data|content|links) already (?:loaded )?on this page\.|(?:AlphaLeak course|Sandbox directory|Grok Bot collection|UI Vault) is already unlocked on this page\.|(?:AlphaLeak books|HackLLM links|Free AI plan links) are already unlocked on this page\.)$/;
   const observer = new MutationObserver(schedule);
   const observerOptions = {
     subtree: true, childList: true, characterData: true, attributes: true,
@@ -65,7 +67,8 @@
   function adapterMessage() {
     if (!isAdapterPage || !enabled) return "";
     const raw = document.documentElement?.getAttribute(adapterMarker) || "";
-    return raw.trim().slice(0, 160);
+    const cleaned = raw.replace(/[\u0000-\u001F\u007F\u202A-\u202E\u2066-\u2069]/g, "").trim().slice(0, 160);
+    return validAdapterPattern.test(cleaned) ? cleaned : "";
   }
 
   function status() {
@@ -182,7 +185,9 @@
     else restore();
   }
 
-  chrome.runtime.onMessage.addListener((message, _sender, respond) => {
+  chrome.runtime.onMessage.addListener((message, sender, respond) => {
+    if (sender.id !== chrome.runtime.id) return;
+    if (!message || typeof message !== "object" || Array.isArray(message)) return;
     if (message.type === "get-status") respond(status());
     if (message.type === "rescan") { scan(); respond(status()); }
   });

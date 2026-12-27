@@ -1,5 +1,10 @@
 # Ungate: Social Gate Remover
 
+[![Version](https://img.shields.io/badge/version-0.1.0-147d64.svg)](https://github.com/MacTash/ungate/releases/tag/v0.1.0)
+[![Manifest V3](https://img.shields.io/badge/Manifest-V3-blue.svg)](extension/manifest.json)
+[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](LICENSE)
+[![Network Requests](https://img.shields.io/badge/network%20requests-0-147d64.svg)](PRIVACY.md)
+
 A lightweight browser extension for Brave and Chrome that removes X/Twitter "follow and paste a link" walls and opens content that is already loaded on the page.
 
 No X account, no follows, no tracking, and no store account required. Version `0.1.0` is distributed directly on GitHub.
@@ -48,6 +53,7 @@ It ignores ordinary follow buttons, login screens, payment forms, and news artic
 - Click the toolbar icon to see whether a gate was opened or hidden on the current tab.
 - Flip **Enabled on this site** off to restore the original page for that website; your preference is saved locally on your device only.
 - X and Twitter themselves are excluded. No analytics, accounts, remote scripts, or network requests. See [PRIVACY.md](PRIVACY.md).
+- Hardened by design: strict Content Security Policy blocking all network/remote execution from extension pages, sender and message validation across every script boundary, HTTPS-only URL checks (no embedded credentials), full-string message allowlists to prevent popup text spoofing, `noopener noreferrer` on unlocked external links, and snapshotted native browser APIs inside site adapters.
 
 ## More info
 
