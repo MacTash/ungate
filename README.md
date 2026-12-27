@@ -7,14 +7,14 @@ A small Manifest V3 extension for Brave and Chromium. It detects explicit X/Twit
 ## Install or update
 
 ### Option 1: Download the ZIP (no git required)
-1. Download `open-knowledge-0.1.0.zip` from the [v0.1.0 GitHub Release](https://github.com/MacTash/open-knowledge/releases/tag/v0.1.0) and extract it.
+1. Download `open-knowledge-0.1.0.zip` from the [v0.1.0 GitHub Release](https://github.com/MacTash/ungate/releases/tag/v0.1.0) and extract it.
 2. Open `brave://extensions` or `chrome://extensions`.
 3. Enable **Developer mode**.
 4. Choose **Load unpacked** and select the extracted `open-knowledge` folder.
 5. Reload existing website tabs. Pin **Open Knowledge** to the toolbar to see its green unlocked-padlock icon and badge.
 
 ### Option 2: Load from a cloned repo
-1. Clone this repository (`git clone https://github.com/MacTash/open-knowledge.git`).
+1. Clone this repository (`git clone https://github.com/MacTash/ungate.git`).
 2. Open `brave://extensions` or `chrome://extensions`, enable **Developer mode**, and choose **Load unpacked** → `extension/`.
 3. To update later, run `git pull`, click **Reload** on the extension card, and reload open website tabs.
 
