@@ -2,16 +2,23 @@
 
 A small Manifest V3 extension for Brave and Chromium. It detects explicit X/Twitter follow-to-unlock and post-link-plus-follow prompts, hides recognized gates, and reveals associated content that is already present on the page.
 
-**Current version: `0.1.0`.** Verified live across 7 client-side gated websites (8 pages), modal body-lock follow gates (`aileak.zip`), and Reel Outliers as of 27 December 2026. Version numbers stay at `0.1.0` until the Chrome Web Store release. Other sites depend on the supported patterns below; this is not a universal unlocker.
+**Current version: `0.1.0`.** Verified live across 7 client-side gated websites (8 pages), modal body-lock follow gates (`aileak.zip`), and Reel Outliers as of 27 December 2026. Distributed directly via GitHub Releases (no store account required). Other sites depend on the supported patterns below; this is not a universal unlocker.
 
 ## Install or update
 
-1. Open `brave://extensions` or `chrome://extensions`.
-2. Enable **Developer mode**.
-3. Choose **Load unpacked** and select this repository's `extension` directory.
-4. Reload existing website tabs. Pin **Open Knowledge** to the toolbar to see its green unlocked-padlock icon and badge.
+### Option 1: Download the ZIP (no git required)
+1. Download `open-knowledge-0.1.0.zip` from the [v0.1.0 GitHub Release](https://github.com/MacTash/open-knowledge/releases/tag/v0.1.0) and extract it.
+2. Open `brave://extensions` or `chrome://extensions`.
+3. Enable **Developer mode**.
+4. Choose **Load unpacked** and select the extracted `open-knowledge` folder.
+5. Reload existing website tabs. Pin **Open Knowledge** to the toolbar to see its green unlocked-padlock icon and badge.
 
-When updating an existing unpacked installation, copy the updated files (or pull changes), click **Reload** on the extension card in `brave://extensions`, and reload any open website tabs. To produce a local ZIP archive, run `python3 scripts/package.py` (outputs `dist/open-knowledge-0.1.0.zip`, no npm install required).
+### Option 2: Load from a cloned repo
+1. Clone this repository (`git clone https://github.com/MacTash/open-knowledge.git`).
+2. Open `brave://extensions` or `chrome://extensions`, enable **Developer mode**, and choose **Load unpacked** → `extension/`.
+3. To update later, run `git pull`, click **Reload** on the extension card, and reload open website tabs.
+
+To build the release ZIP yourself, run `python3 scripts/package.py` (outputs `dist/open-knowledge-0.1.0.zip`, Python 3 standard library only, no npm install required).
 
 It starts automatically on ordinary HTTP/HTTPS pages. The toolbar popup shows a green padlock favicon, the site's current status (`Gate opened`, `Already unlocked`, `N gates removed`, or `Paused on this site`), and a per-hostname toggle. Turning **Enabled on this site** off restores the current page; re-enabling scans immediately. Disabling or uninstalling through the browser requires reloading affected pages to discard existing edits.
 
