@@ -337,8 +337,313 @@
         if (lock) lock.hidden = saved.lockHidden;
         if (lede) lede.textContent = saved.ledeText;
       }
+    },
+    {
+      match: () => location.hostname === "design.opusleak.com",
+      isOpen: () => !document.getElementById("agent")?.hidden && safeHttpUrl(document.getElementById("gh")?.getAttribute("href") || ""),
+      ready() {
+        return !!document.getElementById("gate")
+          && !!document.getElementById("agent")
+          && !!document.getElementById("gh")
+          && !!document.getElementById("gal")
+          && !!document.getElementById("prm")
+          && !!document.getElementById("dock")
+          && !!extractOpusLeakPayload();
+      },
+      enable() {
+        const data = extractOpusLeakPayload();
+        if (!data) return null;
+        const gate = document.getElementById("gate");
+        const agent = document.getElementById("agent");
+        const gh = document.getElementById("gh");
+        const gal = document.getElementById("gal");
+        const prm = document.getElementById("prm");
+        const stx = document.getElementById("stx");
+        const cp = document.getElementById("cp");
+        const sv = document.getElementById("sv");
+        const dock = document.getElementById("dock");
+        if (!agent.hidden && safeHttpUrl(gh.getAttribute("href") || "")) {
+          return { noop: true, message: "UI Vault is already unlocked on this page." };
+        }
+
+        const saved = {
+          noop: false,
+          gateNodes: document.createDocumentFragment(),
+          agentHidden: agent.hidden,
+          ghHref: gh.getAttribute("href"),
+          galHref: gal.getAttribute("href"),
+          prmNodes: [...prm.childNodes].map(node => node.cloneNode(true)),
+          stxOriginal: stx || null,
+          stxClone: null,
+          cpOriginal: cp || null,
+          cpClone: null,
+          svHidden: sv ? sv.hidden : null,
+          svDisplay: sv ? saveInlineStyle(sv, "display") : null,
+          dockDisplay: saveInlineStyle(dock, "display"),
+          dockOn: dock.classList.contains("on"),
+          anchors: new Map(),
+          observer: null
+        };
+        saved.gateNodes.append(...gate.childNodes);
+
+        const stacks = ["SwiftUI", "React Native", "React + Framer Motion", "Flutter", "Jetpack Compose"];
+        let activeStack = stacks[0];
+        const buildPrompt = () => String(data.prompt || "").replace(/\[SwiftUI \/ React Native \/ React \+ Framer Motion\]/, activeStack);
+        const renderPrompt = () => {
+          const text = buildPrompt();
+          const markerIdx = text.indexOf(activeStack, Math.max(0, text.indexOf("my stack")));
+          prm.textContent = "";
+          if (markerIdx !== -1) {
+            const mark = document.createElement("mark");
+            mark.textContent = activeStack;
+            prm.append(text.slice(0, markerIdx), mark, text.slice(markerIdx + activeStack.length));
+          } else {
+            prm.textContent = text;
+          }
+        };
+
+        agent.hidden = false;
+        gh.href = data.repo;
+        if (safeHttpUrl(data.gallery || "")) gal.href = data.gallery;
+        if (stx) {
+          // Clone #stx so clicking a stack button does not trigger the page's onclick (which reads null OPEN and writes localStorage).
+          const stxClone = stx.cloneNode(false);
+          for (const stack of stacks) {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.setAttribute("role", "radio");
+            btn.setAttribute("aria-checked", String(stack === activeStack));
+            if (stack === activeStack) btn.className = "on";
+            btn.textContent = stack;
+            btn.addEventListener("click", () => {
+              activeStack = stack;
+              for (const child of stxClone.querySelectorAll("button")) {
+                const selected = child.textContent === activeStack;
+                child.setAttribute("aria-checked", String(selected));
+                child.classList.toggle("on", selected);
+              }
+              renderPrompt();
+            });
+            stxClone.append(btn);
+          }
+          stx.replaceWith(stxClone);
+          saved.stxClone = stxClone;
+        }
+        renderPrompt();
+
+        if (cp) {
+          const clone = cp.cloneNode(true);
+          clone.addEventListener("click", async () => {
+            try {
+              await navigator.clipboard.writeText(buildPrompt());
+              clone.textContent = "Copied";
+            } catch {
+              clone.textContent = "Copy blocked, select the text";
+            }
+            setTimeout(() => { clone.textContent = "Copy prompt"; }, 1600);
+          });
+          cp.replaceWith(clone);
+          saved.cpClone = clone;
+        }
+        if (sv) {
+          // The page's download handler reads block-scoped OPEN which remains null here.
+          sv.hidden = true;
+          sv.style.setProperty("display", "none", "important");
+        }
+        dock.classList.remove("on");
+        dock.style.setProperty("display", "none", "important");
+
+        const rememberAnchor = a => {
+          if (!saved.anchors.has(a)) {
+            saved.anchors.set(a, {
+              href: a.getAttribute("href"),
+              target: a.getAttribute("target"),
+              rel: a.getAttribute("rel"),
+              ariaLabel: a.getAttribute("aria-label"),
+              nodes: [...a.childNodes].map(node => node.cloneNode(true))
+            });
+          }
+        };
+
+        const setExternal = (a, url, label, text) => {
+          if (!safeHttpUrl(url) || a.getAttribute("href") !== "#gate") return;
+          rememberAnchor(a);
+          a.href = url;
+          a.target = "_blank";
+          a.rel = "noopener";
+          if (label) a.setAttribute("aria-label", label);
+          if (text !== undefined) {
+            const oldLock = a.querySelector("svg.ic");
+            if (oldLock) {
+              const span = document.createElement("span");
+              span.textContent = text;
+              oldLock.replaceWith(span);
+            } else {
+              a.textContent = text;
+            }
+          }
+        };
+
+        const unlockLinks = () => {
+          for (const a of document.querySelectorAll('[data-lk], [data-lk2]')) {
+            if (a.getAttribute("href") === "#gate") {
+              rememberAnchor(a);
+              a.href = "#agent";
+              const target = a.matches("[data-lk]") ? a : a.querySelector("[data-l]");
+              if (target) target.textContent = "Open";
+            }
+          }
+          for (const item of document.querySelectorAll("#cats .it")) {
+            const name = item.querySelector(".nm2 b")?.textContent?.trim();
+            const link = item.querySelector("a.lk");
+            if (name && link && Object.prototype.hasOwnProperty.call(data.app, name)) {
+              setExternal(link, data.app[name], `Open ${name}`, "Open ↗");
+            }
+          }
+          for (const a of document.querySelectorAll("#pg2 a.pa, #res a.ra")) {
+            const name = a.querySelector("b")?.textContent?.trim();
+            if (name && Object.prototype.hasOwnProperty.call(data.app, name)) {
+              setExternal(a, data.app[name], null, "↗");
+            }
+          }
+          for (const a of document.querySelectorAll("#tg a.tgr")) {
+            const name = a.querySelector(".tn")?.textContent?.trim();
+            if (name && Object.prototype.hasOwnProperty.call(data.tag, name)) {
+              setExternal(a, data.tag[name], null, "↗");
+            }
+          }
+        };
+
+        unlockLinks();
+        const observer = new MutationObserver(unlockLinks);
+        for (const id of ["cats", "pg2", "res", "tg"]) {
+          const container = document.getElementById(id);
+          if (container) observer.observe(container, { childList: true, subtree: true });
+        }
+        saved.observer = observer;
+
+        gate.textContent = "";
+        const badge = document.createElement("span");
+        badge.className = "gi yes";
+        badge.setAttribute("aria-hidden", "true");
+        badge.textContent = "✓";
+        const bars = document.createElement("div");
+        bars.className = "bars";
+        for (let i = 0; i < 3; i++) {
+          const barEl = document.createElement("i");
+          const fill = document.createElement("b");
+          fill.style.width = "100%";
+          barEl.append(fill);
+          bars.append(barEl);
+        }
+        const statusRow = document.createElement("div");
+        statusRow.className = "st mono";
+        const sLeft = document.createElement("span");
+        sLeft.textContent = "Unlocked";
+        const sRight = document.createElement("span");
+        sRight.textContent = "3 of 3 done";
+        statusRow.append(sLeft, sRight);
+        const h2 = document.createElement("h2");
+        h2.tabIndex = -1;
+        h2.textContent = "You're in";
+        const desc = document.createElement("p");
+        desc.textContent = "Everything below is open from data already loaded on this page.";
+        const toAgent = document.createElement("a");
+        toAgent.className = "btn acc";
+        toAgent.href = "#agent";
+        toAgent.textContent = "Get the prompt and the link";
+        const toRepo = document.createElement("a");
+        toRepo.className = "btn lt";
+        toRepo.href = data.repo;
+        toRepo.target = "_blank";
+        toRepo.rel = "noopener";
+        toRepo.textContent = "Open on GitHub";
+        gate.append(badge, bars, statusRow, h2, desc, toAgent, toRepo);
+
+        const appCount = Object.keys(data.app).length;
+        const tagCount = Object.keys(data.tag).length;
+        return {
+          ...saved,
+          message: `${appCount} app${appCount === 1 ? "" : "s"} and ${tagCount} tag${tagCount === 1 ? "" : "s"} opened from data already loaded on this page.`
+        };
+      },
+      disable(saved) {
+        if (saved.noop) return;
+        if (saved.observer) saved.observer.disconnect();
+        const gate = document.getElementById("gate");
+        const agent = document.getElementById("agent");
+        const gh = document.getElementById("gh");
+        const gal = document.getElementById("gal");
+        const prm = document.getElementById("prm");
+        const sv = document.getElementById("sv");
+        const dock = document.getElementById("dock");
+        if (gate) {
+          gate.textContent = "";
+          gate.append(saved.gateNodes);
+        }
+        if (agent) agent.hidden = saved.agentHidden;
+        if (gh) {
+          if (saved.ghHref === null) gh.removeAttribute("href");
+          else gh.setAttribute("href", saved.ghHref);
+        }
+        if (gal) {
+          if (saved.galHref === null) gal.removeAttribute("href");
+          else gal.setAttribute("href", saved.galHref);
+        }
+        if (prm) {
+          prm.textContent = "";
+          prm.append(...saved.prmNodes);
+        }
+        if (saved.stxClone && saved.stxClone.isConnected && saved.stxOriginal) {
+          saved.stxClone.replaceWith(saved.stxOriginal);
+        }
+        if (saved.cpClone && saved.cpClone.isConnected && saved.cpOriginal) {
+          saved.cpClone.replaceWith(saved.cpOriginal);
+        }
+        if (sv && saved.svHidden !== null) {
+          sv.hidden = saved.svHidden;
+          restoreInlineStyle(sv, "display", saved.svDisplay);
+        }
+        if (dock) {
+          restoreInlineStyle(dock, "display", saved.dockDisplay);
+          dock.classList.toggle("on", saved.dockOn);
+        }
+        for (const [a, prev] of saved.anchors) {
+          if (!a.isConnected) continue;
+          if (prev.href === null) a.removeAttribute("href");
+          else a.setAttribute("href", prev.href);
+          if (prev.target === null) a.removeAttribute("target");
+          else a.setAttribute("target", prev.target);
+          if (prev.rel === null) a.removeAttribute("rel");
+          else a.setAttribute("rel", prev.rel);
+          if (prev.ariaLabel === null) a.removeAttribute("aria-label");
+          else a.setAttribute("aria-label", prev.ariaLabel);
+          a.textContent = "";
+          a.append(...prev.nodes);
+        }
+      }
     }
   ];
+
+  let cachedOpusLeakPayload;
+  function extractOpusLeakPayload() {
+    if (cachedOpusLeakPayload !== undefined) return cachedOpusLeakPayload;
+    for (const script of document.querySelectorAll("script:not([src])")) {
+      const match = script.textContent.match(/atob\('([A-Za-z0-9+/=]{200,})'\)/);
+      if (!match) continue;
+      try {
+        const bytes = Uint8Array.from(atob(match[1]), ch => ch.charCodeAt(0));
+        const parsed = JSON.parse(new TextDecoder().decode(bytes));
+        if (parsed && typeof parsed.repo === "string" && safeHttpUrl(parsed.repo)
+          && parsed.app && typeof parsed.app === "object"
+          && parsed.tag && typeof parsed.tag === "object") {
+          cachedOpusLeakPayload = parsed;
+          return parsed;
+        }
+      } catch {}
+    }
+    return null;
+  }
 
   function apply() {
     try {

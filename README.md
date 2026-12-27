@@ -2,7 +2,7 @@
 
 A small Manifest V3 extension for Brave and Chromium. It detects explicit X/Twitter follow-to-unlock and post-link-plus-follow prompts, hides recognized gates, and reveals associated content that is already present on the page.
 
-**Current version: `0.1.0`.** Verified live across 6 client-side gated websites (7 pages), modal body-lock follow gates (`aileak.zip`), and Reel Outliers as of 27 December 2026. Version numbers stay at `0.1.0` until the Chrome Web Store release. Other sites depend on the supported patterns below; this is not a universal unlocker.
+**Current version: `0.1.0`.** Verified live across 7 client-side gated websites (8 pages), modal body-lock follow gates (`aileak.zip`), and Reel Outliers as of 27 December 2026. Version numbers stay at `0.1.0` until the Chrome Web Store release. Other sites depend on the supported patterns below; this is not a universal unlocker.
 
 ## Install or update
 
@@ -26,6 +26,7 @@ These adapters run in `MAIN` only on their exact matched URLs, wait for `DOMCont
 - `unlockllms.xyz` / `www.unlockllms.xyz`: reveals the 3 HackLLM collection links inside `.card` and hides the dead `Back` control whose closure stays at step 1.
 - `uncensored-grokbot.web.app/grokbot`: opens the 4-tab resource kit in memory and hides the sticky unlock bar.
 - `agentchad.io/pages/never-pay`: reveals step 3 (`6` official offer links), hides step tabs, and clones those static offer anchors so the page's block-scoped `preventDefault()` listener does not block them.
+- `design.opusleak.com`: decodes the embedded base64 UI Vault JSON from the page's own script (`499` apps, `60` tags, `github.com/21ar/open-ui`, `openui.lol`, and stack-switchable prompt), unlocks category/tag/search links via a scoped `MutationObserver`, hides the floating `#dock` CTA, clones `#stx`/`#cp` so buttons work without `null` errors or storage writes, and reverses cleanly on disable.
 
 ## Generic detection scope
 

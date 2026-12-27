@@ -17,7 +17,8 @@
     || location.hostname === "swyam-grok-unlocked.vercel.app"
     || /^(?:www\.)?unlockllms\.xyz$/.test(location.hostname)
     || (location.hostname === "uncensored-grokbot.web.app" && /^\/grokbot\/?$/.test(location.pathname))
-    || (location.hostname === "agentchad.io" && /^\/pages\/never-pay\/?$/.test(location.pathname));
+    || (location.hostname === "agentchad.io" && /^\/pages\/never-pay\/?$/.test(location.pathname))
+    || location.hostname === "design.opusleak.com";
   const adapterMarker = "data-open-knowledge-adapter";
   const observer = new MutationObserver(schedule);
   const observerOptions = {

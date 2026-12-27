@@ -19,7 +19,8 @@
       "https://unlockllms.xyz/*",
       "https://www.unlockllms.xyz/*",
       "https://uncensored-grokbot.web.app/grokbot*",
-      "https://agentchad.io/pages/never-pay*"
+      "https://agentchad.io/pages/never-pay*",
+      "https://design.opusleak.com/*"
     ],
     "js": ["adapters.js"],
     "world": "MAIN",
