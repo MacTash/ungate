@@ -1,6 +1,6 @@
 # Privacy
 
-Open Knowledge processes the current page locally to recognize social access prompts and modify their presentation. Page text, form values, URLs, and browsing history are not sent to a server. The extension does not include telemetry or make network requests.
+Ungate processes the current page locally to recognize social access prompts and modify their presentation. Page text, form values, URLs, and browsing history are not sent to a server. The extension does not include telemetry or make network requests.
 
 It stores only an on/off preference for a hostname when you change that site's switch. Preferences are stored in `chrome.storage.local`, not browser sync. Detection counts exist in the current page and the browser action badge. Removing the extension removes its extension storage.
 

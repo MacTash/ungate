@@ -1,12 +1,12 @@
 {
   "manifest_version": 3,
-  "name": "Open Knowledge: Social Gate Remover",
+  "name": "Ungate: Social Gate Remover",
   "version": "0.1.0",
   "description": "Remove recognized X/Twitter follow-and-link gates and reveal content already present on the page.",
   "permissions": ["storage", "activeTab"],
   "background": { "service_worker": "background.js" },
   "action": {
-    "default_title": "Open Knowledge",
+    "default_title": "Ungate",
     "default_popup": "popup.html",
     "default_icon": { "16": "icons/16.png", "32": "icons/32.png" }
   },

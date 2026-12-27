@@ -1,4 +1,4 @@
-# Open Knowledge: Social Gate Remover
+# Ungate: Social Gate Remover
 
 A small Manifest V3 extension for Brave and Chromium. It detects explicit X/Twitter follow-to-unlock and post-link-plus-follow prompts, hides recognized gates, and reveals associated content that is already present on the page.
 
@@ -11,7 +11,7 @@ A small Manifest V3 extension for Brave and Chromium. It detects explicit X/Twit
 2. Open `brave://extensions` or `chrome://extensions`.
 3. Enable **Developer mode**.
 4. Choose **Load unpacked** and select the extracted `ungate` folder.
-5. Reload existing website tabs. Pin **Open Knowledge** to the toolbar to see its green unlocked-padlock icon and badge.
+5. Reload existing website tabs. Pin **Ungate** to the toolbar to see its green unlocked-padlock icon and badge.
 
 ### Option 2: Load from a cloned repo
 1. Clone this repository (`git clone https://github.com/MacTash/ungate.git`).
