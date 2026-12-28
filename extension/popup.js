@@ -8,14 +8,7 @@ const error = document.getElementById("error");
 let tab;
 let key;
 
-const allowedGateTypes = new Set(["Social action gate", "Post link + follow", "Social Locker"]);
-const validAdapterPattern = /^(?:\d{1,4} (?:AlphaLeak (?:stages|books?)|free sandbox providers?|Grok Bot collections?|HackLLM collections?|free AI plan links?|apps? and \d{1,4} tags?) opened from (?:data|content|links) already (?:loaded )?on this page\.|(?:AlphaLeak course|Sandbox directory|Grok Bot collection|UI Vault) is already unlocked on this page\.|(?:AlphaLeak books|HackLLM links|Free AI plan links) are already unlocked on this page\.)$/;
-
-function sanitizeAdapterMessage(raw) {
-  if (typeof raw !== "string") return "";
-  const cleaned = raw.replace(/[\u0000-\u001F\u007F\u202A-\u202E\u2066-\u2069]/g, "").trim().slice(0, 160);
-  return validAdapterPattern.test(cleaned) ? cleaned : "";
-}
+const allowedGateTypes = new Set(["Social action gate", "Post link + follow", "X post link", "Social Locker"]);
 
 function render(rawState) {
   if (!rawState || typeof rawState !== "object" || Array.isArray(rawState)) return;
@@ -38,7 +31,7 @@ function render(rawState) {
     : adapterActive ? adapter
       : revealed ? `${revealed} content section${revealed === 1 ? "" : "s"} revealed on this page.`
         : gates ? "Prompt hidden. No hidden content was revealed. Content may be held on the server or use an unsupported layout."
-          : "Watching for supported follow-and-link prompts. Unfamiliar gates may need a new rule.";
+          : "Watching for X post links and follow requests that block access.";
 }
 
 async function refresh(type = "get-status") {

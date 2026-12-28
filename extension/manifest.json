@@ -2,8 +2,8 @@
   "manifest_version": 3,
   "minimum_chrome_version": "111",
   "name": "Ungate: Social Gate Remover",
-  "version": "0.1.0",
-  "description": "Remove recognized X/Twitter follow-and-link gates and reveal content already present on the page.",
+  "version": "0.2.0",
+  "description": "Remove X/Twitter post-link and follow prompts that block access to content already loaded on the page.",
   "permissions": ["storage", "activeTab"],
   "content_security_policy": {
     "extension_pages": "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'none';"
@@ -24,6 +24,8 @@
       "https://www.unlockllms.xyz/*",
       "https://uncensored-grokbot.web.app/grokbot*",
       "https://agentchad.io/pages/never-pay*",
+      "https://freeuni.tech/*",
+      "https://www.freeuni.tech/*",
       "https://design.opusleak.com/*"
     ],
     "js": ["adapters.js"],
@@ -32,7 +34,7 @@
   }, {
     "matches": ["http://*/*", "https://*/*"],
     "exclude_matches": ["*://x.com/*", "*://*.x.com/*", "*://twitter.com/*", "*://*.twitter.com/*"],
-    "js": ["detector.js", "content.js"],
+    "js": ["messages.js", "detector.js", "content.js"],
     "run_at": "document_start"
   }]
 }

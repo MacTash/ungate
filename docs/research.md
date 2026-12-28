@@ -1,11 +1,12 @@
 # Social access gates: research and evidence
 
-Research date: 27 December 2026. Search-index results and live pages can change over time. This is a scoped sample, not an exhaustive list or an accusation of misconduct.
+Research conducted 27–28 December 2026. Search results and live pages can change over time.
 
 ## Examples and confidence
 
-| Site / product | Observed pattern | Evidence and v0.1.0 status |
+| Site / product | Observed pattern | Evidence and tested behavior |
 | --- | --- | --- |
+| [FreeUni](https://www.freeuni.tech/) | The first dialog asks for a post link. The next step can request a follow or X sign-in. | Checked 28 December 2026 in Chromium and Brave. The page loaded 275 resources. Tested a university drawer, lecture dialog, 16-class plan, progress saving and pause/resume without X requests. |
 | [Miraqle AlphaLeak](https://miraqle.dev/alphaleak/) | Paste an X post link, then follow to open a 10-stage course. | Live Chromium and Brave validation passed: 10 stages, 53 links matching `window.S`/`window.BK`, visible PDF link, lock CTAs hidden, reversible, automatic on reload, unchanged `alphaleak:open`, 0 X requests, 0 errors. |
 | [Miraqle AlphaLeak Books](https://miraqle.dev/alphaleak/books/) | Same `alphaleak:open` gate holding 25 free book links behind `Unlock all` / `Get free access in 2 steps`. | Live Chromium and Brave validation passed: 25/25 `a.rd` links restored, 0 `.lockonly` elements visible, `#fan` visible, reversible, automatic on reload, unchanged `alphaleak:open`, 0 X requests, 0 errors. |
 | [aileak.zip](https://aileak.zip/practice) | `follow-gate.js` injects a `#fg-gate` modal dialog and locks `html`/`body` with `overflow: hidden !important`, `visibility: hidden !important`, `body.inert = true`, and `body[aria-hidden="true"]`, while a separate closed command palette sits in `div.palette-root[hidden]` with `aria-modal="true"`. | Previously stayed blank when `#fg-gate` alone was hidden because the closed palette tripped the open-modal check and `body` visibility/`inert` were not restored. Fixed generically in `content.js` via `hasOpenModal()` and restoring `overflow-y`, `visibility`, `pointer-events`, `inert`, and `aria-hidden` on `html`/`body` (reversible on disable). Verified live in Chromium across `/practice`, `/`, and `/free` with 0 X requests, 0 errors, and unchanged `al-fg-ok`. |
@@ -37,3 +38,9 @@ A contractual platform-policy issue is distinct from illegality under applicable
 3. **Container hiding conflicts**: Multi-step cards (`unlockllms`, `agentchad`, `orig-grok`) hold both the gate UI and the unlocked content inside the same `.card`. When a site adapter owns the page and sets `data-open-knowledge-adapter`, `content.js` undoes any premature generic edits and skips generic hiding so unlocked content is never hidden.
 4. **Multi-section wrappers (`reeloutliers.com/free`)**: The paste-link form and the follow explanation sit in separate `<section>` siblings above `All free resources`. Guarding against hiding elements containing 2+ `<section>` descendants prevents generic detection from hiding an entire resource directory.
 5. **Block-scoped gate state (`agentchad.io`)**: `const S` lives inside a block `{ ... }` and cannot be reached by another script. Cloning only the static `a.pick[data-go]` offer links removes the site's `preventDefault()` listener cleanly while storing original nodes for exact restoration on disable.
+
+## Link-only prompts in 0.2.0
+
+FreeUni handles clicks on the document and shows a native dialog instead of opening the requested course. Hiding the dialog alone loses the requested action. The FreeUni rule routes user clicks to the page's existing course, university, plan and progress functions. It leaves the gate step alone because FreeUni saves that step and progress together. Pausing restores the original button behavior.
+
+For unknown sites, the detector checks the post field, action, surrounding access wording and dialog structure. It can associate a recognized prompt with a content element by reading adjacent hide/show statements in up to 300,000 characters of inline scripts per scan. It recognizes literal IDs passed to `getElementById` or `querySelector`, with changes to `hidden`, `style.display`, or common visibility classes. It closes native modal gates to release browser focus and restores them on pause. Scripts loaded separately, computed selectors, arbitrary application logic and content unavailable in the page are outside this general rule.

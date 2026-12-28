@@ -1,4 +1,4 @@
-/* Site adapters for public client-side social gates inspected on 2026-12-27.
+/* Site adapters for public client-side social gates.
  * Runs in MAIN to use each page's existing DOM or renderer. No storage writes,
  * social clicks, form submission, network calls, or unlock endpoints.
  */
@@ -71,6 +71,51 @@
   }
 
   const adapters = [
+    {
+      match: () => /^(?:www\.)?freeuni\.tech$/.test(location.hostname) && location.pathname === "/",
+      ready: () => typeof K !== "undefined" && K === "freeuni2"
+        && typeof ok === "function" && typeof ui === "function" && typeof start === "function"
+        && typeof uni === "function" && typeof tick === "function" && typeof open_ === "function"
+        && nativeIsArray(EV) && EV.length > 0 && nativeIsArray(COURSES) && nativeIsArray(UNIS)
+        && !!document.querySelector("dialog#ga #gb") && !!document.querySelector("#ug [data-u]")
+        && !!document.querySelector("#plan #mk"),
+      enable() {
+        if (ok()) return { noop: true, message: "FreeUni is already unlocked on this page." };
+        // FreeUni saves the gate step alongside subject and progress. Keep that
+        // step untouched, even when the user saves a new progress checkmark.
+        function handleClick(event) {
+          if (!event.isTrusted || event.defaultPrevented || ok()) return;
+          const button = event.target.closest?.("button");
+          if (!button || button.disabled) return;
+          const { u, k, g, e } = button.dataset;
+          const resource = e !== undefined ? EV[e] : COURSES[g ?? k];
+          if (button.matches("#mk, header .op")) {
+            start();
+          } else if (u && UNIS.some(row => row[0] === u)) {
+            if (!button.closest("#sl") || ex !== u) uni(u);
+          } else if (k !== undefined && resource && String(resource.i) === k) {
+            tick(resource);
+          } else if ((e !== undefined || g !== undefined) && resource && safeHttpUrl(resource.h)) {
+            open_(resource);
+          } else return;
+          // Skip the document's second handler that would open the link dialog.
+          event.stopImmediatePropagation();
+        }
+        const gateDialog = document.querySelector("dialog#ga");
+        if (gateDialog.open) gateDialog.close();
+        for (const button of document.querySelectorAll("header button.op")) button.textContent = "Build my 4 years";
+        document.addEventListener("click", handleClick, true);
+        return {
+          handleClick,
+          message: `${EV.length} FreeUni resources opened from data already loaded on this page.`
+        };
+      },
+      disable(saved) {
+        if (saved.noop) return;
+        document.removeEventListener("click", saved.handleClick, true);
+        ui();
+      }
+    },
     {
       match: () => location.hostname === "miraqle.dev" && location.pathname === "/alphaleak/",
       isOpen: () => typeof st === "object" && st !== null && st.open === true,

@@ -6,6 +6,7 @@
   const key = `disabled:${location.hostname.toLowerCase()}`;
   const changes = new Map();
   const gates = new Map();
+  const closedDialogs = new Map();
   const revealed = new Set();
   let enabled = false;
   let ready = false;
@@ -18,14 +19,14 @@
     || /^(?:www\.)?unlockllms\.xyz$/.test(location.hostname)
     || (location.hostname === "uncensored-grokbot.web.app" && /^\/grokbot\/?$/.test(location.pathname))
     || (location.hostname === "agentchad.io" && /^\/pages\/never-pay\/?$/.test(location.pathname))
+    || (/^(?:www\.)?freeuni\.tech$/.test(location.hostname) && location.pathname === "/")
     || location.hostname === "design.opusleak.com"
   );
   const adapterMarker = "data-open-knowledge-adapter";
-  const validAdapterPattern = /^(?:\d{1,4} (?:AlphaLeak (?:stages|books?)|free sandbox providers?|Grok Bot collections?|HackLLM collections?|free AI plan links?|apps? and \d{1,4} tags?) opened from (?:data|content|links) already (?:loaded )?on this page\.|(?:AlphaLeak course|Sandbox directory|Grok Bot collection|UI Vault) is already unlocked on this page\.|(?:AlphaLeak books|HackLLM links|Free AI plan links) are already unlocked on this page\.)$/;
   const observer = new MutationObserver(schedule);
   const observerOptions = {
     subtree: true, childList: true, characterData: true, attributes: true,
-    attributeFilter: ["class", "style", "hidden", "inert", "aria-hidden", "href", "placeholder", "aria-controls", "data-target"]
+    attributeFilter: ["class", "style", "hidden", "open", "inert", "aria-hidden", "href", "placeholder", "aria-label", "aria-controls", "data-target", "data-content"]
   };
 
   function remember(node) {
@@ -66,9 +67,7 @@
 
   function adapterMessage() {
     if (!isAdapterPage || !enabled) return "";
-    const raw = document.documentElement?.getAttribute(adapterMarker) || "";
-    const cleaned = raw.replace(/[\u0000-\u001F\u007F\u202A-\u202E\u2066-\u2069]/g, "").trim().slice(0, 160);
-    return validAdapterPattern.test(cleaned) ? cleaned : "";
+    return sanitizeAdapterMessage(document.documentElement?.getAttribute(adapterMarker));
   }
 
   function status() {
@@ -115,17 +114,22 @@
         return;
       }
       for (const node of changes.keys()) if (!node.isConnected) changes.delete(node);
-      for (const node of gates.keys()) if (!node.isConnected) gates.delete(node);
       for (const node of revealed) if (!node.isConnected) revealed.delete(node);
-      const detected = findGates();
+      const detected = findGates().filter(({ element }) =>
+        !(element instanceof HTMLDialogElement) || element.open || closedDialogs.has(element));
       // A single-page app may reuse a former gate for ordinary content.
       // Undo old edits before applying the newly recognized set.
-      if ([...gates.keys()].some(element => !detected.some(gate => gate.element === element))) restore();
-      for (const { element, kind } of detected) {
-        const targets = findContent(element);
+      if ([...gates.keys()].some(element => !detected.some(gate => gate.element === element))) restore(true, detected);
+      for (const { element, kind, targetId } of detected) {
+        const targets = findContent(element, targetId);
         const floating = ["fixed", "absolute"].includes(getComputedStyle(element).position)
           || element.getAttribute("aria-modal") === "true";
         for (const target of targets) reveal(target);
+        // A native modal still makes the document inert when hidden with CSS.
+        if (element instanceof HTMLDialogElement && element.open) {
+          closedDialogs.set(element, element.matches(":modal"));
+          element.close();
+        }
         style(element, "display", "none");
         attribute(element, "aria-hidden", "true");
         gates.set(element, kind);
@@ -156,7 +160,7 @@
     if (enabled && timer === undefined) timer = setTimeout(scan, 80);
   }
 
-  function restore(skipReport = false) {
+  function restore(skipReport = false, remaining = null) {
     observer.disconnect();
     clearTimeout(timer);
     timer = undefined;
@@ -171,6 +175,14 @@
         if (node.getAttribute(name) !== original.applied) continue;
         if (original.value === null) node.removeAttribute(name);
         else node.setAttribute(name, original.value);
+      }
+    }
+    for (const [dialog, wasModal] of closedDialogs) {
+      if (remaining?.some(gate => gate.element === dialog)) continue;
+      closedDialogs.delete(dialog);
+      if (!remaining && dialog.isConnected && !dialog.open) {
+        if (wasModal) dialog.showModal();
+        else dialog.show();
       }
     }
     changes.clear(); gates.clear(); revealed.clear();
